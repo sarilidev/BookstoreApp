@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: orders
+  template:
+    metadata:
+      labels:
+        app: orders
+    spec:
+      containers:
+        - name: orders
+          image: sarili/bookstore-orders:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ORDERS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bookstore-db-secret
+                  key: orders-password
+
+            - name: ConnectionStrings__OrdersDb
+              value: "Host=postgres-service;Port=5432;Database=ordersdb;Username=orders_user;Password=$(ORDERS_DB_PASSWORD)"
+
+            - name: BookService__BaseUrl
+              value: "http://books:8080/"

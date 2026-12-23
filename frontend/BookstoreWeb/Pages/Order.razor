@@ -1,0 +1,50 @@
+﻿@page "/orders/{Id:int}"
+@inject StoreService Store
+
+<h1>Order Confirmation</h1>
+
+@if (order is null)
+{
+    <p>Order not found or still loading.</p>
+}
+else
+{
+    <div class="order-summary">
+        <h3>Thank you, @order.CustomerName!</h3>
+
+        <p>Order number: #@order.Id</p>
+
+        <p>
+            Date: @order.CreatedAtUtc.ToLocalTime()
+        </p>
+
+        <hr />
+
+        @foreach (var item in order.Items)
+        {
+            <p>
+                @item.BookTitle
+                — @item.Quantity x @item.UnitPrice kr
+            </p>
+        }
+
+        <hr />
+
+        <h3>Total: @order.TotalPrice.ToString("0.00") kr</h3>
+    </div>
+}
+<a href="/" class="">
+    Back to Books
+</a>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private OrderResponse? order;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        order = await Store.GetOrderAsync(Id);
+    }
+}

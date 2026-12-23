@@ -1,0 +1,24 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".gitignore" />
+  </Folder>
+  <Folder Name="/Solution Items/frontend/">
+    <Project Path="frontend/BookstoreWeb/BookstoreWeb.csproj" Id="0d89d59f-564c-47e8-b30c-3cdd278f000e" />
+  </Folder>
+  <Folder Name="/Solution Items/kubernetes/">
+    <File Path="kubernetes/books-deployment.yaml" />
+    <File Path="kubernetes/books-service.yaml" />
+    <File Path="kubernetes/orders-deployment.yaml" />
+    <File Path="kubernetes/orders-service.yaml" />
+    <File Path="kubernetes/postgres-init.yaml" />
+    <File Path="kubernetes/postgres.yaml" />
+    <File Path="kubernetes/secrets.yaml" />
+    <File Path="kubernetes/web-deployment.yaml" />
+    <File Path="kubernetes/web-service.yaml" />
+    <File Path="secrets.example.yaml" />
+  </Folder>
+  <Folder Name="/Solution Items/services/">
+    <Project Path="services/BookService/BookService.csproj" />
+    <Project Path="services/OrderService/OrderService.csproj" />
+  </Folder>
+</Solution>

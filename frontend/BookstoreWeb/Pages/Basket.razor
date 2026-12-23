@@ -1,0 +1,94 @@
+﻿@page "/basket"
+@inject CartService CartService
+@inject StoreService StoreService
+@inject NavigationManager Navigation
+
+<h1>Your Basket</h1>
+
+@if (CartService.Items.Count == 0)
+{
+    <p>Your basket is empty.</p>
+    <a href="/">Continue shopping</a>
+}
+else
+{
+    @foreach (var item in CartService.Items.ToList())
+    {
+        <div class="basket-item">
+            <div>
+                <strong>@item.Book.Title</strong>
+                <p>@item.Quantity x @item.Book.Price kr</p>
+            </div>
+
+            <button class="button-outline"
+                    @onclick="() => CartService.Remove(item.Book.Id)">
+                Remove
+            </button>
+        </div>
+    }
+
+    <h3>Total: @CartService.Total.ToString("0.00") kr</h3>
+
+    <hr />
+
+    <h3>Checkout</h3>
+
+    <input class="checkout-input"
+           placeholder="Your name"
+           @bind="customerName" />
+
+    <button class="button-primary"
+            disabled="@isSubmitting"
+            @onclick="PlaceOrder">
+        Place Order
+    </button>
+
+    @if (error is not null)
+    {
+        <p class="error-message">@error</p>
+    }
+
+}
+
+@code {
+    private string customerName = "";
+    private string? error;
+    private bool isSubmitting;
+
+    private async Task PlaceOrder()
+    {
+        if (string.IsNullOrWhiteSpace(customerName))
+        {
+            error = "Please enter your name.";
+            return;
+        }
+
+        isSubmitting = true;
+        error = null;
+
+        var request = new CreateOrderRequest
+        {
+            CustomerName = customerName,
+            Items = CartService.Items.Select(i =>
+                new CreateOrderItemRequest
+                {
+                    BookId = i.Book.Id,
+                    Quantity = i.Quantity
+                }).ToList()
+        };
+
+        try
+        {
+            var order = await StoreService.CreateOrderAsync(request);
+
+            CartService.Clear();
+
+            Navigation.NavigateTo($"/orders/{order.Id}");
+        }
+        catch (Exception)
+        {
+            error = "Could not place the order.";
+            isSubmitting = false;
+        }
+    }
+}

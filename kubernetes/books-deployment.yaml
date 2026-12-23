@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: books
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: books
+  template:
+    metadata:
+      labels:
+        app: books
+    spec:
+      containers:
+        - name: books
+          image: sarili/bookstore-books:1.0
+          ports:
+            - containerPort: 8080
+          env:
+            - name: BOOKS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: bookstore-db-secret
+                  key: books-password
+
+            - name: ConnectionStrings__BooksDb
+              value: "Host=postgres-service;Port=5432;Database=booksdb;Username=books_user;Password=$(BOOKS_DB_PASSWORD)"

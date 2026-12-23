@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  init.sh: |
+    #!/bin/bash
+    set -e
+
+    psql -v ON_ERROR_STOP=1  --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" \
+      -v books_password="$BOOKS_DB_PASSWORD" \
+      -v orders_password="$ORDERS_DB_PASSWORD" <<'EOSQL'
+
+    CREATE USER books_user WITH PASSWORD :'books_password';
+    CREATE USER orders_user WITH PASSWORD :'orders_password';
+
+    CREATE DATABASE booksdb OWNER books_user;
+    CREATE DATABASE ordersdb OWNER orders_user;
+
+    EOSQL

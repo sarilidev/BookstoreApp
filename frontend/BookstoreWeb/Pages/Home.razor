@@ -1,0 +1,50 @@
+﻿@page "/"
+@inject StoreService StoreService
+@inject CartService CartService
+
+
+<PageTitle>Bookstore</PageTitle>
+
+<h1>Bookstore</h1>
+<p>Browse our collection of books.</p>
+
+@if(books is null)
+{
+    <p>Loading books...</p>
+}
+else
+{
+    <div class="book-grid">
+        @foreach (var book in books)
+        {
+            <div class="book-card">
+                @if(!string.IsNullOrEmpty(book.CoverUrl))
+                {
+                    <img src="@book.CoverUrl" alt="@book.Title"/>
+                }
+                else
+                {
+                    <div class="book-placeholder">📖</div>
+                }
+                <h3>@book.Title</h3>
+                <p>@book.Author</p>
+
+                <h4>@book.Price.ToString("0.00") kr</h4>
+
+                <button class="button-primary"
+                        disabled="@(book.StockQuantity == 0)"
+                        @onclick="() => CartService.Add(book)">
+                    Add to Basket
+                </button>
+            </div>
+        }
+    </div>
+}
+
+@code{
+    private List<Book>? books;
+    protected override async Task OnInitializedAsync()
+    {
+        books = await StoreService.GetBooksAsync();
+    }
+}
